@@ -45,3 +45,23 @@ This log records real product and engineering decisions. Add dated entries as im
 
 ## Agent error / debugging records
 See the dated entries above. Genuine development commands and observed results are also summarized in `agent-logs/`.
+
+## 2026-12-06 — Switch to Codex for the code freeze
+
+The team switched from GitHub Copilot Agent to Codex for the December 6 freeze work. Codex added the local ML path, regression tests, evaluation and documentation. The November checkpoint record remains in the repository. The December record captures this Codex session.
+
+## 2026-12-06 — Add local text classification beside the baseline
+
+The scikit-learn pipeline fits word and two-word TF-IDF features and logistic regression on 48 new synthetic examples, split evenly between phishing and legitimate. It trains in memory on first use. The app presents its prediction and score separately from rule evidence, URL warnings and safety recommendations. The team can run this path without credentials or a hosted service.
+
+The original 40 cases remain the evaluation set. At a 0.50 score cutoff, local ML scored 0.85 accuracy, 0.75 precision, 1.00 recall and 0.8571 F1. The rule and URL baseline scored 0.85 accuracy, 1.00 precision, 0.6667 recall and 0.80 F1. The model detected six additional phishing cases and introduced six false positives. Short messages with common words sometimes receive a score close to the cutoff. The fixed results are specific to this dataset.
+
+## 2026-12-06 — Isolate the Streamlit failure-path test
+
+The first full Codex test run reported 15 passes and one failure. The fallback test expected a missing-training-data warning, but Streamlit reused the model cached by the preceding integration test. Clearing the resource cache before the failure simulation made that test exercise the intended code path. The full Python 3.11 suite then passed all 16 tests, with three SciPy deprecation warnings from the installed scikit-learn 1.5.2 dependency.
+
+## 2026-12-06 — Verify against the installed environments
+
+The existing Python 3.11.16 environment passed all 16 tests and reproduced the evaluation table. Python 3.13 with scikit-learn 1.7.2 also passed all 16 tests. A clean Python 3.11 virtual environment could not install the dependencies because pip found no matching Streamlit distribution from its configured index. The clean installation remains unverified.
+
+The first comparison of evaluation data against HEAD used `ast.literal_eval` and raised `ValueError` on the existing concatenation of two lists. Comparing the parsed assignment expressions with `ast.dump` confirmed that all 40 messages and labels match HEAD.

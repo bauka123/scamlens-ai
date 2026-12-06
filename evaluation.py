@@ -1,4 +1,4 @@
-"""Small manually labeled evaluation set for the transparent rule baseline."""
+"""Small manually labeled evaluation set for the rule baseline and local ML."""
 
 CASES = [
     ("Your bank account is suspended. Send OTP now.", 1),
@@ -46,24 +46,40 @@ CASES = [
 
 
 def run_evaluation():
+    from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
+
     from scamlens.coordinator import analyze
+    from scamlens.local_ml import predict_phishing_score, train_model
 
-    predictions = []
+    model = train_model()
+    labels = []
+    rule_predictions = []
+    ml_predictions = []
+    unknown_count = 0
     for message, label in CASES:
-        result = analyze(message)
-        predicted = 1 if result["risk"] in {"Medium", "High"} else 0
-        predictions.append((predicted, label))
+        labels.append(label)
+        rule_predictions.append(int(analyze(message)["risk"] in {"Medium", "High"}))
+        score = predict_phishing_score(model, message)
+        unknown_count += score is None
+        ml_predictions.append(int(score is not None and score >= 0.5))
 
-    tp = sum(p == 1 and y == 1 for p, y in predictions)
-    fp = sum(p == 1 and y == 0 for p, y in predictions)
-    fn = sum(p == 0 and y == 1 for p, y in predictions)
-    tn = sum(p == 0 and y == 0 for p, y in predictions)
-    precision = tp / (tp + fp) if tp + fp else 0
-    recall = tp / (tp + fn) if tp + fn else 0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0
-    accuracy = (tp + tn) / len(predictions)
-    return {"cases": len(predictions), "accuracy": accuracy, "precision": precision, "recall": recall, "f1": f1}
+    results = {"cases": len(labels)}
+    for name, predictions in (("rules_and_urls", rule_predictions), ("local_ml", ml_predictions)):
+        precision, recall, f1, _ = precision_recall_fscore_support(
+            labels, predictions, average="binary", zero_division=0
+        )
+        results[name] = {
+            "accuracy": accuracy_score(labels, predictions),
+            "precision": float(precision),
+            "recall": float(recall),
+            "f1": float(f1),
+            "confusion_matrix": confusion_matrix(labels, predictions, labels=[0, 1]).tolist(),
+        }
+    results["local_ml"]["unknown_count"] = unknown_count
+    return results
 
 
 if __name__ == "__main__":
-    print(run_evaluation())
+    from pprint import pprint
+
+    pprint(run_evaluation(), sort_dicts=False)
