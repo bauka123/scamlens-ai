@@ -8,7 +8,9 @@ The November checkpoint covered the first working Streamlit app, rules, URL insp
 
 ## Mistakes, debugging and lessons learned
 
-At the November checkpoint, a coordinator test expected High risk for a message with an IPv4 link and got Medium. Direct inspection showed the extractor had skipped the link. Extending the extraction pattern to recognize IP literals fixed the test. In December, the first Codex test run had one failure. A test simulating missing training data reused a cached Streamlit model. Clearing the resource cache before that simulation exercised the fallback and the suite passed. These failures showed the value of checking the intermediate evidence and controlling shared state in tests. A fresh dependency install remained unverified even though the installed Python environment passed the suite. [Decision log](DECISIONS.md)
+At the November checkpoint, a coordinator test expected High risk for a message with an IPv4 link and got Medium. Direct inspection showed the extractor had skipped the link. Extending the extraction pattern to recognize IP literals fixed the test. In December, the first Codex test run had one failure. A test simulating missing training data reused a cached Streamlit model. Clearing the resource cache before that simulation exercised the fallback and the suite passed. These failures showed the value of checking the intermediate evidence and controlling shared state in tests. A fresh dependency install remained unverified even though the installed Python environment passed the suite. [Decision log](DECISIONS.md)On December 20, a fresh dependency installation was completed
+using Python 3.13.9. After correcting the Streamlit test paths,
+all 16 automated tests passed successfully.
 
 ## Results and future improvements
 
@@ -30,7 +32,28 @@ I also learned that accuracy alone does not describe the quality of a classifier
 
 In the future, I would start evaluation earlier, test with more diverse messages, and organize team contributions more consistently.
 
-## Student 2 — [Name]
+## Student 2 —  Nuray Mauayeva
 
-- **My contributions:** [Identify your work and link to files or commits.]
-- **My reflection:** [Describe what you delegated, how you checked the result, what you learned and what you would change.]
+### Personal Reflection
+
+**My contributions:** 
+
+The additional testing of ScamLens included ten synthetic messages: five phishing messages and five legitimate messages. The local ML model correctly classified nine out of ten messages, achieving 90% accuracy, 83.33% precision, 100% recall and 90.91% F1-score.
+
+One important finding was a false positive. The model classified a legitimate password reminder as phishing. This demonstrates that the model may recognize suspicious words without fully understanding the context.
+
+**My reflection:** 
+
+During additional testing, the project encountered Python compatibility and Streamlit file path problems. After correcting the development environment and test paths, all 16 automated tests passed successfully.
+
+The evaluation demonstrates that AI-generated code and machine learning predictions require human verification. High recall does not necessarily mean that every prediction is correct.
+
+In the future, I would recommend using more diverse training messages, testing more legitimate security notifications, and improving the evaluation process to reduce false positives.
+
+**Supporting evidence:**
+
+- [Additional evaluation script](scripts/extra_evaluation.py)
+- [Additional testing report](TESTING_REPORT_MEMBER2.md)
+- [Automated tests](tests/test_local_ml.py)
+- [Pull Request #1](https://github.com/bauka123/scamlens-ai/pull/1)
+- [Pull Request #2](https://github.com/bauka123/scamlens-ai/pull/2)
