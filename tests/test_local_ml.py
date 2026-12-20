@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 
 import pytest
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -48,7 +49,9 @@ def test_streamlit_local_ml_preserves_url_inspection(monkeypatch):
         pytest.fail("Local ML mode called the optional API")
 
     monkeypatch.setattr("scamlens.llm.analyze_with_llm", unexpected_api_call)
-    app = AppTest.from_file("app.py").run()
+    app = AppTest.from_file(
+    Path(__file__).resolve().parents[1] / "app.py"
+).run()
     assert app.radio[0].value == "Rules only"
     app.radio[0].set_value("Local ML analysis")
     app.text_area[0].set_value("Verify your password immediately at http://192.0.2.10/login")
@@ -65,7 +68,9 @@ def test_streamlit_keeps_rule_report_when_training_data_is_missing(monkeypatch):
 
     cache_resource.clear()
     monkeypatch.setattr("scamlens.local_ml.train_model", missing_training_data)
-    app = AppTest.from_file("app.py").run()
+    app = AppTest.from_file(
+    Path(__file__).resolve().parents[1] / "app.py"
+).run()
     app.radio[0].set_value("Local ML analysis")
     app.text_area[0].set_value("Verify your password at http://192.0.2.10/login")
     app.button[0].click().run()
